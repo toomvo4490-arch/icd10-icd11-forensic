@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12314a">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ICD-10 → ICD-11 Mental Health Search | คู่มือนิติจิตเวช</title>
+<style>
+body{margin:0;font-family:"Noto Sans Thai","Leelawadee UI",Tahoma,Arial,sans-serif;background:#f4f7fa;color:#182633;display:grid;place-items:center;min-height:100vh}
+.box{max-width:620px;margin:24px;padding:28px;background:#fff;border:1px solid #dbe3ea;border-radius:18px;box-shadow:0 12px 30px rgba(20,40,60,.08);text-align:center}
+h1{font-size:22px;margin:0 0 10px;color:#12314a}.muted{color:#647383;font-size:14px}.err{color:#8a3a2d;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="box"><h1>ICD-10 → ICD-11 Mental Health Search</h1><div id="status" class="muted">กำลังเปิดฐานข้อมูล ICD และคู่มือนิติจิตเวช…</div></div>
+<script>
+(async()=>{
+  const status=document.getElementById('status');
+  let b64='';
+  for(let i=1;i<=4;i++){
+    status.textContent='กำลังโหลดฐานข้อมูล '+i+'/4…';
+    const r=await fetch('app.'+i+'.txt',{cache:'no-store'});
+    if(!r.ok) throw new Error('โหลดฐานข้อมูลส่วนที่ '+i+' ไม่สำเร็จ');
+    b64+=(await r.text()).trim();
+  }
+  const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  if(!('DecompressionStream' in window)) throw new Error('เบราว์เซอร์นี้เก่าเกินไป กรุณาใช้ Chrome, Edge, Safari หรือ Firefox รุ่นปัจจุบัน');
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const html=await new Response(stream).text();
+  document.open(); document.write(html); document.close();
+})().catch(e=>{
+  const el=document.getElementById('status');
+  el.className='err';
+  el.textContent='ไม่สามารถเปิดแอปได้\n'+e.message+'\nกรุณารีเฟรชหน้าเว็บหรือลองใช้เบราว์เซอร์รุ่นปัจจุบัน';
+});
+</script>
+</body></html>
