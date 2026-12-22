@@ -17,10 +17,16 @@ h1{font-size:22px;margin:0 0 10px;color:#12314a}.muted{color:#647383;font-size:1
 <script>
 (async()=>{
   const status=document.getElementById('status');
+  if('serviceWorker' in navigator){
+    try{
+      const reg=await navigator.serviceWorker.register('./sw.js?v=20261222b',{updateViaCache:'none'});
+      await reg.update();
+    }catch(e){}
+  }
   let b64='';
   for(let i=1;i<=4;i++){
     status.textContent='กำลังโหลดฐานข้อมูล '+i+'/4…';
-    const r=await fetch('app.'+i+'.txt',{cache:'no-store'});
+    const r=await fetch('app.'+i+'.txt?v=20261222b',{cache:'reload'});
     if(!r.ok) throw new Error('โหลดฐานข้อมูลส่วนที่ '+i+' ไม่สำเร็จ');
     b64+=(await r.text()).trim();
   }
